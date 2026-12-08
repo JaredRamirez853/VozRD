@@ -12,5 +12,5 @@ export async function guardarFoto(contenido, extension) {
   const nombre = `${randomUUID()}.${extension}`;
   await mkdir(CARPETA_FOTOS, { recursive: true });
   await writeFile(CARPETA_FOTOS + nombre, contenido);
-  return `/uploads/${nombre}`;
+  return `/api/uploads/${nombre}`;
 }
