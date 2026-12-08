@@ -64,4 +64,20 @@ describe("reportes", { skip: omitir }, () => {
       }
     });
   });
+
+  describe("consultar por código (HU-05)", () => {
+    test("muestra estado e historial sin datos personales", async () => {
+      const { datos: { codigo } } = await crear({ correo: "privado@correo.com" }, api.tokens.ciudadana);
+      const r = await api.pedir("GET", `/reportes/codigo/${codigo.toLowerCase()}`);
+      assert.equal(r.status, 200);
+      assert.deepEqual(Object.keys(r.datos).sort(), ["categoria", "codigo", "creadoEn", "estado", "historial", "institucion"]);
+      assert.deepEqual(Object.keys(r.datos.historial[0]).sort(), ["comentario", "estado", "evidenciaUrl", "fecha"]);
+    });
+
+    test("informa si el código no existe", async () => {
+      const r = await api.pedir("GET", "/reportes/codigo/VRD-NOHAY0");
+      assert.equal(r.status, 404);
+      assert.equal(r.datos.error, "No se encontró ningún reporte con ese código");
+    });
+  });
 });
