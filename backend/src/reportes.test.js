@@ -1,0 +1,67 @@
+import { after, before, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { rm } from "node:fs/promises";
+import { iniciar, omitir } from "./pruebas/entorno.js";
+import { CARPETA_FOTOS } from "./servicios/fotos.js";
+
+const JPG = Buffer.from("ffd8ffe000104a464946", "hex");
+
+function formulario({ fotos = [JPG], ...cambios } = {}) {
+  const datos = { categoriaId: 1, descripcion: "Bache grande en la calle", latitud: 18.5, longitud: -69.5, ...cambios };
+  const f = new FormData();
+  for (const [campo, valor] of Object.entries(datos)) f.append(campo, String(valor));
+  for (const foto of fotos) f.append("fotos", new Blob([foto], { type: "image/jpeg" }), "foto.jpg");
+  return f;
+}
+
+describe("reportes", { skip: omitir }, () => {
+  let api;
+  before(async () => { api = await iniciar(); });
+  after(async () => {
+    const urls = await api.sql("SELECT url FROM reporte_fotos UNION SELECT evidencia_url FROM historial_estados WHERE evidencia_url IS NOT NULL");
+    for (const { url } of urls) await rm(CARPETA_FOTOS + url.split("/").pop(), { force: true });
+    await api.cerrar();
+  });
+
+  const crear = (cambios, token) => api.pedir("POST", "/reportes", { token, cuerpo: formulario(cambios) });
+
+  describe("crear (HU-04)", () => {
+    test("guarda un reporte completo con sus fotos e historial", async () => {
+      const r = await crear({ fotos: [JPG, JPG, JPG] }, api.tokens.ciudadana);
+      assert.equal(r.status, 201);
+      assert.equal(r.datos.estado, "Pendiente");
+      assert.match(r.datos.codigo, /^VRD-[A-Z2-9]{6}$/);
+      const [fila] = await api.sql("SELECT * FROM reportes WHERE id = $1", [r.datos.id]);
+      assert.equal(fila.usuario_id, 4);
+      assert.equal(Number(fila.latitud), 18.5);
+      const fotos = await api.sql("SELECT url FROM reporte_fotos WHERE reporte_id = $1", [r.datos.id]);
+      assert.equal(fotos.length, 3);
+      const historial = await api.sql("SELECT * FROM historial_estados WHERE reporte_id = $1", [r.datos.id]);
+      assert.equal(historial.length, 1);
+      assert.equal(historial[0].estado_anterior, null);
+    });
+
+    test("acepta reportes sin cuenta, con correo opcional", async () => {
+      const r = await crear({ correo: "Vecino@Correo.com", dispositivoId: "abc" });
+      const [fila] = await api.sql("SELECT * FROM reportes WHERE id = $1", [r.datos.id]);
+      assert.equal(fila.usuario_id, null);
+      assert.equal(fila.correo_contacto, "vecino@correo.com");
+      assert.equal(fila.dispositivo_id, "abc");
+    });
+
+    test("marca los campos pendientes", async () => {
+      const r = await crear({ categoriaId: "", descripcion: "Bache", latitud: "", longitud: "", correo: "no", fotos: [] });
+      assert.equal(r.status, 400);
+      assert.deepEqual(Object.keys(r.datos.campos).sort(), ["categoriaId", "correo", "descripcion", "fotos", "ubicacion"]);
+    });
+
+    test("rechaza más de 3 fotos, archivos que no son imagen y fotos de más de 5 MB", async () => {
+      const pesada = Buffer.concat([JPG, Buffer.alloc(5 * 1024 * 1024)]);
+      for (const fotos of [[JPG, JPG, JPG, JPG], [Buffer.from("<script>")], [pesada]]) {
+        const r = await crear({ fotos });
+        assert.equal(r.status, 400);
+        assert.ok(r.datos.campos.fotos);
+      }
+    });
+  });
+});
