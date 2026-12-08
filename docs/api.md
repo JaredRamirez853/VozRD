@@ -98,12 +98,24 @@ Reasignar (HU-06). El reporte vuelve a Pendiente en la institución nueva:
 Cambio de estado (HU-08):
 
     PATCH /api/reportes/10/estado
-    { "estado": "En atención", "comentario": "Cuadrilla en camino" }
-    200 { "id": 10, "estado": "En atención" }
+    { "estado": "En proceso", "comentario": "Cuadrilla en camino" }
+    200 { "id": 10, "estado": "En proceso", "comentario": "Cuadrilla en camino", "evidenciaUrl": null }
+
+Para adjuntar una foto se envía como multipart/form-data con `estado`, `comentario` y `evidencia` (un archivo).
 
 ## Estados y reglas (HU-08)
 
-Pendiente, En atención, Resuelto y Rechazado. Un reporte Resuelto o Rechazado no vuelve a cambiar. Cada cambio guarda quién lo hizo y cuándo en el historial.
+Pendiente, En proceso, Resuelto y Sin asignar.
+
+| Desde | Se puede pedir | Condición |
+|---|---|---|
+| Pendiente | En proceso | Comentario opcional |
+| En proceso | Resuelto | Comentario o foto de evidencia |
+| Pendiente o En proceso | No corresponde | Motivo en `comentario`. Queda Sin asignar y vuelve al administrador |
+| Resuelto | Pendiente | Solo el administrador puede reabrir |
+| Sin asignar | Nada | El administrador lo asigna con `/asignacion` y pasa a Pendiente |
+
+La institución solo cambia sus reportes (403 si es de otra). Un cambio no permitido responde 409. Cada cambio guarda quién lo hizo y cuándo en el historial.
 
 ## Roles
 

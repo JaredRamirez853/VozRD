@@ -117,4 +117,56 @@ describe("reportes", { skip: omitir }, () => {
       assert.equal(await contar(), antes);
     });
   });
+
+  describe("cambiar el estado (HU-08)", () => {
+    const cambiar = (id, cuerpo, token = api.tokens.institucionA) => api.pedir("PATCH", `/reportes/${id}/estado`, { token, cuerpo });
+    const nuevo = async () => (await crear()).datos;
+
+    test("recorre Pendiente, En proceso y Resuelto, y guarda quién y cuándo", async () => {
+      const { id } = await nuevo();
+      assert.equal((await cambiar(id, { estado: "En proceso", comentario: "Brigada en camino" })).status, 200);
+      const sinEvidencia = await cambiar(id, { estado: "Resuelto" });
+      assert.equal(sinEvidencia.status, 400);
+      assert.ok(sinEvidencia.datos.campos.evidencia);
+
+      const conFoto = new FormData();
+      conFoto.append("estado", "Resuelto");
+      conFoto.append("evidencia", new Blob([JPG]), "listo.jpg");
+      const r = await cambiar(id, conFoto);
+      assert.equal(r.datos.estado, "Resuelto");
+      assert.match(r.datos.evidenciaUrl, /\.jpg$/);
+
+      const historial = await api.sql("SELECT * FROM historial_estados WHERE reporte_id = $1 ORDER BY id", [id]);
+      assert.deepEqual(historial.map((h) => h.estado_nuevo), ["Pendiente", "En proceso", "Resuelto"]);
+      assert.equal(historial[1].usuario_id, 2);
+      assert.ok(historial[1].creado_en);
+    });
+
+    test("solo el administrador puede reabrir un reporte resuelto", async () => {
+      const { id } = await nuevo();
+      await cambiar(id, { estado: "En proceso" });
+      await cambiar(id, { estado: "Resuelto", comentario: "Listo" });
+      assert.equal((await cambiar(id, { estado: "Pendiente" })).status, 409);
+      assert.equal((await cambiar(id, { estado: "Pendiente" }, api.tokens.admin)).status, 200);
+    });
+
+    test("bloquea saltos, estados inventados y reportes de otra institución", async () => {
+      const { id } = await nuevo();
+      assert.equal((await cambiar(id, { estado: "Resuelto", comentario: "Listo" })).status, 409);
+      assert.equal((await cambiar(id, { estado: "Perdido" })).status, 400);
+      assert.equal((await cambiar(id, { estado: "En proceso" }, api.tokens.institucionB)).status, 403);
+      assert.equal((await cambiar(id, { estado: "En proceso" }, api.tokens.ciudadana)).status, 403);
+      assert.equal((await cambiar(999999, { estado: "En proceso" })).status, 404);
+    });
+
+    test("No corresponde exige motivo y devuelve el reporte al administrador", async () => {
+      const { id } = await nuevo();
+      assert.equal((await cambiar(id, { estado: "No corresponde" })).status, 400);
+      const r = await cambiar(id, { estado: "No corresponde", comentario: "Es de Obras Públicas" });
+      assert.equal(r.datos.estado, "Sin asignar");
+      const [fila] = await api.sql("SELECT institucion_id FROM reportes WHERE id = $1", [id]);
+      assert.equal(fila.institucion_id, null);
+      assert.equal((await api.sql("SELECT 1 FROM notificaciones WHERE reporte_id = $1", [id])).length, 1);
+    });
+  });
 });

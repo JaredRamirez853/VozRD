@@ -136,4 +136,61 @@ router.patch("/:id/asignacion", requiereRol("administrador"), asincrono(async (r
   res.json(reporte);
 }));
 
+// A qué estados puede pasar un reporte desde cada uno (HU-08). "No corresponde" no es un
+// estado: devuelve el reporte al administrador como Sin asignar.
+const TRANSICIONES = {
+  Pendiente: ["En proceso", "No corresponde"],
+  "En proceso": ["Resuelto", "No corresponde"],
+  Resuelto: ["Pendiente"], // reabrir: solo el administrador
+  "Sin asignar": [], // primero se asigna con /asignacion
+};
+
+// Cambiar el estado con comentario o foto de evidencia (HU-08, VOZ-50).
+router.patch("/:id/estado", requiereRol("institucion", "administrador"), subirFotos("evidencia", 1), asincrono(async (req, res) => {
+  const id = idDeRuta(req.params.id);
+  const pedido = texto(req.body.estado);
+  const comentario = texto(req.body.comentario) || null;
+  const [evidencia] = req.fotos;
+  if (!["Pendiente", "En proceso", "Resuelto", "No corresponde"].includes(pedido)) {
+    exigirSinErrores({ estado: "Elige un estado válido" });
+  }
+
+  const reporte = await transaccion(async (cliente) => {
+    const { rows: [actual] } = await cliente.query("SELECT * FROM reportes WHERE id = $1 FOR UPDATE", [id]);
+    if (!actual) throw new ErrorApi(404, "No existe ese reporte");
+    const esAdmin = req.usuario.rol === "administrador";
+    if (!esAdmin && (!req.usuario.institucionId || actual.institucion_id !== req.usuario.institucionId)) {
+      throw new ErrorApi(403, "Este reporte no está asignado a tu institución");
+    }
+    if (actual.estado === "Resuelto" && !esAdmin) {
+      throw new ErrorApi(409, "El reporte ya está resuelto. Solo el administrador puede reabrirlo");
+    }
+    if (!TRANSICIONES[actual.estado].includes(pedido)) {
+      throw new ErrorApi(409, `Un reporte en estado ${actual.estado} no puede pasar a ${pedido}`);
+    }
+    if (pedido === "Resuelto" && !comentario && !evidencia) {
+      exigirSinErrores({ evidencia: "Agrega un comentario o una foto de evidencia para marcarlo como resuelto" });
+    }
+    if (pedido === "No corresponde" && !comentario) {
+      exigirSinErrores({ comentario: "Indica por qué no corresponde a tu institución" });
+    }
+
+    const devuelto = pedido === "No corresponde";
+    const estado = devuelto ? "Sin asignar" : pedido;
+    const evidenciaUrl = evidencia ? await guardarFoto(evidencia.contenido, evidencia.extension) : null;
+    await cliente.query(
+      "UPDATE reportes SET estado = $1, institucion_id = $2, actualizado_en = now() WHERE id = $3",
+      [estado, devuelto ? null : actual.institucion_id, id]
+    );
+    await cliente.query(
+      `INSERT INTO historial_estados (reporte_id, estado_anterior, estado_nuevo, comentario, evidencia_url, usuario_id)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [id, actual.estado, estado, comentario, evidenciaUrl, req.usuario.id]
+    );
+    if (devuelto) await avisarAdministradores(cliente, id, `Reporte ${actual.codigo} devuelto: no corresponde`);
+    return { id, estado, comentario, evidenciaUrl };
+  });
+  res.json(reporte);
+}));
+
 export default router;
