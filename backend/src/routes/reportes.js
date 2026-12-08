@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { requiereRol, sesionOpcional } from "../middleware/auth.js";
 import { subirFotos } from "../middleware/subirFotos.js";
 import { avisarAdministradores, buscarInstitucionPara, buscarZona } from "../servicios/asignacion.js";
@@ -58,10 +59,15 @@ async function insertarConCodigo(cliente, datos, usuarioId, zonaId, institucion)
 // Crear reporte, con o sin cuenta (HU-04 y HU-05, VOZ-28).
 router.post("/", sesionOpcional, subirFotos("fotos", 3), asincrono(async (req, res) => {
   const datos = await leerReporte(req);
+  // Se revisa antes de guardar las fotos: fuera del municipio no se crea nada (HU-06, VOZ-40).
+  const zonaId = await buscarZona(pool, datos.latitud, datos.longitud);
+  if (!zonaId) {
+    const mensaje = "Esa zona todavía no está cubierta por VozRD";
+    throw new ErrorApi(422, mensaje, { campos: { ubicacion: mensaje } });
+  }
   const urls = await Promise.all(req.fotos.map((f) => guardarFoto(f.contenido, f.extension)));
 
   const reporte = await transaccion(async (cliente) => {
-    const zonaId = await buscarZona(cliente, datos.latitud, datos.longitud);
     const institucion = await buscarInstitucionPara(cliente, datos.categoriaId, zonaId);
     const creado = await insertarConCodigo(cliente, datos, req.usuario?.id ?? null, zonaId, institucion);
     for (const [i, url] of urls.entries()) {
