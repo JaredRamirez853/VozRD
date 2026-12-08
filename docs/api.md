@@ -2,6 +2,10 @@
 
 Todas las rutas empiezan con `/api`. Las respuestas son JSON. Los errores tienen la forma `{ "error": "mensaje" }`. Las rutas protegidas piden el encabezado `Authorization: Bearer <token>`.
 
+Si fallan las validaciones, la respuesta 400 trae además `campos`, con qué corregir en cada uno: `{ "error": "Hay campos por corregir", "campos": { "correo": "Escribe un correo válido" } }`.
+
+El token se firma con `JWT_SECRET` (HS256) y lleva `{ id, rol, institucionId }`. Para proteger una ruta se usa `requiereRol("administrador")` de `backend/src/middleware/auth.js`, que deja esos datos en `req.usuario`.
+
 Este documento es la propuesta inicial. Quien implementa un endpoint puede ajustarlo, pero debe actualizar este archivo en el mismo pull request y avisar al frontend.
 
 | Método | Ruta | Qué hace | Acceso | Historia | Backend |
@@ -12,6 +16,7 @@ Este documento es la propuesta inicial. Quien implementa un endpoint puede ajust
 | POST | /api/auth/forgot-password | Envía el enlace de recuperación (opcional) | Público | HU-02 | Yohanser |
 | GET | /api/instituciones | Lista de instituciones | Administrador | HU-03 | Waldin |
 | POST | /api/instituciones | Registra una institución con sus categorías y zonas | Administrador | HU-03 | Waldin |
+| POST | /api/instituciones/invitacion | El encargado crea su contraseña con el token de la invitación | Público | HU-03 | Waldin |
 | PATCH | /api/instituciones/:id | Edita o desactiva una institución | Administrador | HU-03 | Waldin |
 | GET | /api/categorias | Categorías de reportes | Público | HU-03 | Waldin |
 | GET | /api/zonas | Zonas del municipio | Público | HU-06 | Waldin |
@@ -34,6 +39,31 @@ Inicio de sesión (HU-02):
     POST /api/auth/login
     { "correo": "ana@correo.com", "contrasena": "..." }
     200 { "token": "...", "rol": "ciudadano" }
+
+Registrar institución (HU-03). Crea también la cuenta del encargado con ese correo:
+
+    POST /api/instituciones
+    { "nombre": "Edesur", "correo": "encargado@edesur.com", "telefono": "opcional", "categorias": [4], "zonas": [1] }
+    201 { "id": 3, "nombre": "Edesur", "correo": "...", "telefono": null, "activa": true,
+          "cobertura": [{ "categoriaId": 4, "categoria": "Apagones", "zonaId": 1, "zona": "..." }],
+          "enlaceInvitacion": "http://localhost:5173/crear-contrasena?token=..." }
+
+`GET /api/instituciones` devuelve una lista con esa misma forma, sin `enlaceInvitacion`. Si otra institución activa ya cubre esa categoría y zona, no se guarda nada y se avisa:
+
+    409 { "error": "...", "conflictos": [{ "categoriaId": 4, "categoria": "Apagones", "zonaId": 1, "zona": "...", "institucionId": 2, "institucion": "..." }] }
+
+Para confirmar se repite la petición agregando `"principal": "nueva"` (la que se registra reemplaza a la otra) o `"principal": "actual"` (se respeta la que estaba).
+
+Editar o desactivar institución (HU-03). Se envía solo lo que cambia:
+
+    PATCH /api/instituciones/3
+    { "activa": false }
+
+Aceptar la invitación (HU-03). El enlace vence en 7 días y sirve una sola vez:
+
+    POST /api/instituciones/invitacion
+    { "token": "el del enlace", "contrasena": "mínimo 8 caracteres" }
+    200 { "correo": "encargado@edesur.com" }
 
 Crear reporte (HU-04). Se envía como multipart/form-data por la foto:
 
