@@ -18,7 +18,7 @@ Los correos terminan en `.test` y no existen. Son datos inventados para la demos
 
 ## Zona
 
-Un solo polígono aproximado del Distrito Nacional. No es el límite oficial: sirve para que la validación de cobertura (VOZ-40) distinga lo que está dentro de lo que está fuera. Si alguien consigue el límite oficial, se puede reemplazar sin cambiar nada más.
+Un solo polígono con el contorno del Distrito Nacional, de 145 puntos y 91.4 km². Sale de datos públicos de límites provinciales (repositorio `jeasoft/provinces_geojson`), simplificados desde 3,521 puntos sin cambiar el área. Sirve para que la validación de cobertura (VOZ-40) distinga lo que está dentro del municipio de lo que está fuera. Se comprobó que los 5 reportes, el Parque Independencia, la Zona Colonial, el Obelisco y el Mirador Sur quedan dentro, y que Santo Domingo Este, Santo Domingo Norte, Santo Domingo Oeste y Boca Chica quedan fuera.
 
 ## Usuarios de prueba
 
