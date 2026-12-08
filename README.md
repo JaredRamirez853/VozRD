@@ -2,6 +2,8 @@
 
 Plataforma web para que los ciudadanos de República Dominicana reporten problemas de su comunidad (basura, baches, alumbrado, agua) y las instituciones los atiendan. Proyecto final de Introducción a la ingeniería de software, ITLA.
 
+El municipio de la demostración es Santo Domingo de Guzmán (Distrito Nacional). Los datos de prueba están en `docs/datos-prueba/`.
+
 Este repositorio contiene el MVP de los Sprints 1 a 3 (HU-01 a HU-09), que se presenta el viernes 11 de diciembre de 2026.
 
 ## Estructura
