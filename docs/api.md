@@ -1,0 +1,61 @@
+# Contrato de la API (Sprints 1 a 3)
+
+Todas las rutas empiezan con `/api`. Las respuestas son JSON. Los errores tienen la forma `{ "error": "mensaje" }`. Las rutas protegidas piden el encabezado `Authorization: Bearer <token>`.
+
+Este documento es la propuesta inicial. Quien implementa un endpoint puede ajustarlo, pero debe actualizar este archivo en el mismo pull request y avisar al frontend.
+
+| Método | Ruta | Qué hace | Acceso | Historia | Backend |
+|---|---|---|---|---|---|
+| GET | /api/health | Estado del servidor y de la base de datos | Público | Base | Listo |
+| POST | /api/auth/register | Registro de ciudadano con correo y contraseña | Público | HU-01 | Yohanser |
+| POST | /api/auth/login | Inicio de sesión, devuelve token y rol | Público | HU-02 | Yohanser |
+| POST | /api/auth/forgot-password | Envía el enlace de recuperación (opcional) | Público | HU-02 | Yohanser |
+| GET | /api/instituciones | Lista de instituciones | Administrador | HU-03 | Waldin |
+| POST | /api/instituciones | Registra una institución con sus categorías y zonas | Administrador | HU-03 | Waldin |
+| PATCH | /api/instituciones/:id | Edita o desactiva una institución | Administrador | HU-03 | Waldin |
+| GET | /api/categorias | Categorías de reportes | Público | HU-03 | Waldin |
+| GET | /api/zonas | Zonas del municipio | Público | HU-06 | Waldin |
+| POST | /api/reportes | Crea un reporte con foto y ubicación, devuelve el código | Público o ciudadano | HU-04 | Waldin |
+| GET | /api/reportes/codigo/:codigo | Consulta un reporte por su código de seguimiento | Público | HU-05 | Waldin |
+| GET | /api/reportes | Bandeja con filtros y paginación | Institución | HU-07 | Yohanser |
+| PATCH | /api/reportes/:id/estado | Cambia el estado con comentario y evidencia | Institución | HU-08 | Waldin |
+| PATCH | /api/reportes/:id/asignacion | Reasigna a otra institución (opcional) | Administrador | HU-06 | Waldin |
+
+## Cuerpos de ejemplo
+
+Registro (HU-01):
+
+    POST /api/auth/register
+    { "nombre": "Ana Pérez", "correo": "ana@correo.com", "contrasena": "mínimo 8 caracteres" }
+    201 { "id": 1, "nombre": "Ana Pérez", "rol": "ciudadano" }
+
+Inicio de sesión (HU-02):
+
+    POST /api/auth/login
+    { "correo": "ana@correo.com", "contrasena": "..." }
+    200 { "token": "...", "rol": "ciudadano" }
+
+Crear reporte (HU-04). Se envía como multipart/form-data por la foto:
+
+    POST /api/reportes
+    categoriaId, descripcion, latitud, longitud, foto (archivo)
+    201 { "id": 10, "codigo": "VRD-A1B2C3", "estado": "Pendiente", "institucion": "Ayuntamiento" }
+
+Consulta por código (HU-05):
+
+    GET /api/reportes/codigo/VRD-A1B2C3
+    200 { "codigo": "VRD-A1B2C3", "estado": "Pendiente", "categoria": "Baches", "historial": [] }
+
+Cambio de estado (HU-08):
+
+    PATCH /api/reportes/10/estado
+    { "estado": "En atención", "comentario": "Cuadrilla en camino" }
+    200 { "id": 10, "estado": "En atención" }
+
+## Estados y reglas (HU-08)
+
+Pendiente, En atención, Resuelto y Rechazado. Un reporte Resuelto o Rechazado no vuelve a cambiar. Cada cambio guarda quién lo hizo y cuándo en el historial.
+
+## Roles
+
+`ciudadano`, `institucion` y `administrador`. Una institución solo ve los reportes asignados a ella (HU-07).
