@@ -1,7 +1,7 @@
 {
   "municipio": "Santo Domingo de Guzmán (Distrito Nacional)",
   "contrasenaDemo": "Demo1234!",
-  "nota": "Solo para pruebas y la demostración. Las contraseñas se guardan cifradas al cargar los datos.",
+  "nota": "Solo para pruebas y la demostración. Las contraseñas se guardan cifradas al cargar los datos. Estados: Pendiente, En proceso, Resuelto y Sin asignar.",
   "categorias": [
     {
       "id": 1,
@@ -27,7 +27,8 @@
   "zonas": [
     {
       "id": 1,
-      "nombre": "Santo Domingo de Guzmán (Distrito Nacional)",
+      "nombre": "Distrito Nacional",
+      "municipio": "Santo Domingo de Guzmán",
       "poligono": {
         "type": "Polygon",
         "coordinates": [
@@ -697,9 +698,21 @@
       "longitud": -69.905,
       "estado": "Pendiente",
       "usuarioId": 5,
+      "zonaId": 1,
+      "institucionId": 1,
       "creado": "2026-12-08T09:15:00-04:00",
       "fotos": [
         "bache-gazcue.jpg"
+      ],
+      "historial": [
+        {
+          "estadoAnterior": null,
+          "estadoNuevo": "Pendiente",
+          "comentario": null,
+          "evidencia": null,
+          "usuarioId": 5,
+          "creado": "2026-12-08T09:15:00-04:00"
+        }
       ]
     },
     {
@@ -709,11 +722,31 @@
       "descripcion": "Acumulación de basura en la esquina desde hace varios días, hay mal olor.",
       "latitud": 18.472,
       "longitud": -69.886,
-      "estado": "En atención",
+      "estado": "En proceso",
       "usuarioId": 5,
+      "zonaId": 1,
+      "institucionId": 1,
       "creado": "2026-12-08T10:40:00-04:00",
       "fotos": [
         "basura-zona-colonial.jpg"
+      ],
+      "historial": [
+        {
+          "estadoAnterior": null,
+          "estadoNuevo": "Pendiente",
+          "comentario": null,
+          "evidencia": null,
+          "usuarioId": 5,
+          "creado": "2026-12-08T10:40:00-04:00"
+        },
+        {
+          "estadoAnterior": "Pendiente",
+          "estadoNuevo": "En proceso",
+          "comentario": "Camión de recogida programado para hoy.",
+          "evidencia": null,
+          "usuarioId": 2,
+          "creado": "2026-12-08T11:30:00-04:00"
+        }
       ]
     },
     {
@@ -725,9 +758,37 @@
       "longitud": -69.934,
       "estado": "Resuelto",
       "usuarioId": null,
+      "zonaId": 1,
+      "institucionId": 1,
       "creado": "2026-12-07T19:05:00-04:00",
       "fotos": [
         "alumbrado-naco.jpg"
+      ],
+      "historial": [
+        {
+          "estadoAnterior": null,
+          "estadoNuevo": "Pendiente",
+          "comentario": null,
+          "evidencia": null,
+          "usuarioId": null,
+          "creado": "2026-12-07T19:05:00-04:00"
+        },
+        {
+          "estadoAnterior": "Pendiente",
+          "estadoNuevo": "En proceso",
+          "comentario": "Cuadrilla en camino.",
+          "evidencia": null,
+          "usuarioId": 2,
+          "creado": "2026-12-07T21:00:00-04:00"
+        },
+        {
+          "estadoAnterior": "En proceso",
+          "estadoNuevo": "Resuelto",
+          "comentario": "Se cambiaron las tres lámparas.",
+          "evidencia": "alumbrado-naco-resuelto.jpg",
+          "usuarioId": 2,
+          "creado": "2026-12-08T08:10:00-04:00"
+        }
       ]
     },
     {
@@ -739,9 +800,21 @@
       "longitud": -69.948,
       "estado": "Pendiente",
       "usuarioId": 5,
+      "zonaId": 1,
+      "institucionId": 2,
       "creado": "2026-12-08T11:20:00-04:00",
       "fotos": [
         "apagon-los-prados.jpg"
+      ],
+      "historial": [
+        {
+          "estadoAnterior": null,
+          "estadoNuevo": "Pendiente",
+          "comentario": null,
+          "evidencia": null,
+          "usuarioId": 5,
+          "creado": "2026-12-08T11:20:00-04:00"
+        }
       ]
     },
     {
@@ -753,9 +826,21 @@
       "longitud": -69.933,
       "estado": "Pendiente",
       "usuarioId": null,
+      "zonaId": 1,
+      "institucionId": 3,
       "creado": "2026-12-08T12:05:00-04:00",
       "fotos": [
         "inseguridad-piantini.jpg"
+      ],
+      "historial": [
+        {
+          "estadoAnterior": null,
+          "estadoNuevo": "Pendiente",
+          "comentario": null,
+          "evidencia": null,
+          "usuarioId": null,
+          "creado": "2026-12-08T12:05:00-04:00"
+        }
       ]
     }
   ],
@@ -775,7 +860,7 @@
     {
       "caso": "Sin institución para la categoría",
       "pasos": "Desactivar la institución 3 y crear un reporte de Inseguridad",
-      "esperado": "Queda Sin asignar y el administrador recibe una alerta"
+      "esperado": "Queda en estado Sin asignar y el administrador recibe un aviso"
     },
     {
       "caso": "Conflicto de cobertura",

@@ -1,6 +1,6 @@
 # Datos de prueba (PO-3)
 
-Municipio de la demostración: Santo Domingo de Guzmán (Distrito Nacional). El archivo `datos-prueba.json` es la fuente. Roinis lo convierte en datos iniciales de la base (VOZ-38) y Waldin lo usa para probar la asignación (VOZ-39).
+Municipio de la demostración: Santo Domingo de Guzmán (Distrito Nacional). El archivo `datos-prueba.json` es la fuente. Roinis lo convierte en datos iniciales de la base (VOZ-38) y Waldin lo usa para probar la asignación (VOZ-39). Los nombres de campos siguen el esquema de `backend/db/schema.sql` (PR #65): la zona separa `nombre` y `municipio`, los usuarios llevan el rol como texto para buscar su `rol_id`, cada reporte trae `zonaId`, `institucionId`, `fotos` e `historial`.
 
 ## Categorías
 
@@ -29,13 +29,18 @@ Un administrador, un encargado por institución y una ciudadana (Ana Pérez). To
 | Código | Categoría | Sector | Estado |
 |---|---|---|---|
 | VRD-A1B2C3 | Baches | Gazcue | Pendiente |
-| VRD-D4E5F6 | Basura | Zona Colonial | En atención |
+| VRD-D4E5F6 | Basura | Zona Colonial | En proceso |
 | VRD-G7H8J9 | Alumbrado | Naco | Resuelto (anónimo) |
 | VRD-K2L3M4 | Apagones | Los Prados | Pendiente |
 | VRD-N5P6Q7 | Inseguridad | Piantini | Pendiente (anónimo) |
 
-Hay un reporte por categoría y los tres estados principales, para que la bandeja, los filtros y el cambio de estado se vean con datos reales. Los nombres de las fotos son ejemplos: cada quien puede usar cualquier imagen de menos de 5 MB.
+Los estados son Pendiente, En proceso, Resuelto y Sin asignar (este último solo lo toma un reporte sin institución activa). Hay un reporte por categoría y los tres estados principales, para que la bandeja, los filtros y el cambio de estado se vean con datos reales. Los nombres de las fotos son ejemplos: cada quien puede usar cualquier imagen de menos de 5 MB.
 
 ## Casos para las pruebas de QA
 
 La lista `casosPrueba` del JSON cubre los escenarios de HU-04 y HU-06: ubicación fuera del municipio, categoría sin institución, conflicto de cobertura y descripción demasiado corta.
+
+
+## Comprobación
+
+Se cargaron todos los datos en un PostgreSQL 16 con `schema.sql` y `ajustes-reportes.sql`: 5 categorías, 3 instituciones, 5 coberturas, 5 usuarios, 5 reportes, 8 cambios de historial y 5 fotos, sin errores. La consulta `GET /api/reportes/codigo/VRD-G7H8J9` devuelve el historial completo, y la asignación de Waldin elige la institución esperada para los 5 reportes.
