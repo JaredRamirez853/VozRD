@@ -79,7 +79,11 @@ Los errores de ubicación llegan en `campos.ubicacion`.
 Consulta por código (HU-05):
 
     GET /api/reportes/codigo/VRD-A1B2C3
-    200 { "codigo": "VRD-A1B2C3", "estado": "Pendiente", "categoria": "Baches", "historial": [] }
+    200 { "codigo": "VRD-A1B2C3", "estado": "Pendiente", "categoria": "Baches", "institucion": "Ayuntamiento", "creadoEn": "...",
+          "historial": [{ "estado": "Pendiente", "comentario": null, "evidenciaUrl": null, "fecha": "..." }] }
+    404 { "error": "No se encontró ningún reporte con ese código" }
+
+El historial va del más antiguo al más reciente. No incluye datos personales y el código se acepta en minúsculas.
 
 Cambio de estado (HU-08):
 
