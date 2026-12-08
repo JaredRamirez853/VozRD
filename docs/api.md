@@ -65,11 +65,16 @@ Aceptar la invitación (HU-03). El enlace vence en 7 días y sirve una sola vez:
     { "token": "el del enlace", "contrasena": "mínimo 8 caracteres" }
     200 { "correo": "encargado@edesur.com" }
 
-Crear reporte (HU-04). Se envía como multipart/form-data por la foto:
+Crear reporte (HU-04). Se envía como multipart/form-data por las fotos. Si hay sesión se manda el token; sin token el reporte es anónimo:
 
     POST /api/reportes
-    categoriaId, descripcion, latitud, longitud, foto (archivo)
-    201 { "id": 10, "codigo": "VRD-A1B2C3", "estado": "Pendiente", "institucion": "Ayuntamiento" }
+    categoriaId, descripcion (mínimo 10 caracteres), latitud, longitud
+    fotos (de 1 a 3 archivos JPG, PNG o WebP de hasta 5 MB; se repite el campo "fotos" por cada uno)
+    correo (opcional, para avisar a quien reporta sin cuenta)
+    dispositivoId (opcional, un texto que el navegador genera y guarda; lo usa el límite anónimo)
+    201 { "id": 10, "codigo": "VRD-A1B2C3", "estado": "Pendiente", "creadoEn": "2026-12-09T13:00:00.000Z" }
+
+Los errores de ubicación llegan en `campos.ubicacion`.
 
 Consulta por código (HU-05):
 
