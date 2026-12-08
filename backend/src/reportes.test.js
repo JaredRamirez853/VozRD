@@ -80,4 +80,32 @@ describe("reportes", { skip: omitir }, () => {
       assert.equal(r.datos.error, "No se encontró ningún reporte con ese código");
     });
   });
+
+  describe("asignación (HU-06)", () => {
+    test("asigna según la categoría y la zona", async () => {
+      assert.equal((await crear({ categoriaId: 1 })).datos.institucion, "Ayuntamiento");
+      assert.equal((await crear({ categoriaId: 3 })).datos.institucion, "Edesur");
+    });
+
+    test("sin institución activa queda Sin asignar y avisa al administrador", async () => {
+      const { datos } = await crear({ categoriaId: 2 });
+      assert.equal(datos.estado, "Sin asignar");
+      assert.equal(datos.institucion, null);
+      const avisos = await api.sql("SELECT correo, estado FROM notificaciones WHERE reporte_id = $1", [datos.id]);
+      assert.deepEqual(avisos, [{ correo: "admin@vozrd.test", estado: "pendiente" }]);
+    });
+
+    test("solo el administrador reasigna y el cambio queda en el historial", async () => {
+      const { datos: { id, codigo } } = await crear({ categoriaId: 2 });
+      const reasignar = (token, institucionId) =>
+        api.pedir("PATCH", `/reportes/${id}/asignacion`, { token, cuerpo: { institucionId } });
+      assert.equal((await reasignar(api.tokens.institucionA, 1)).status, 403);
+      assert.equal((await reasignar(api.tokens.admin, 99)).status, 400);
+      assert.deepEqual((await reasignar(api.tokens.admin, 2)).datos, { id, estado: "Pendiente", institucion: "Edesur" });
+      assert.equal((await reasignar(api.tokens.admin, 2)).status, 409);
+      const { datos } = await api.pedir("GET", `/reportes/codigo/${codigo}`);
+      assert.equal(datos.institucion, "Edesur");
+      assert.equal(datos.historial.at(-1).comentario, "Asignado a Edesur");
+    });
+  });
 });
