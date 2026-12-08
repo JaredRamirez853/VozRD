@@ -107,5 +107,14 @@ describe("reportes", { skip: omitir }, () => {
       assert.equal(datos.institucion, "Edesur");
       assert.equal(datos.historial.at(-1).comentario, "Asignado a Edesur");
     });
+
+    test("fuera del municipio informa y no crea el reporte", async () => {
+      const contar = async () => (await api.sql("SELECT count(*)::int AS n FROM reportes"))[0].n;
+      const antes = await contar();
+      const r = await crear({ latitud: 18.5, longitud: -68.5 });
+      assert.equal(r.status, 422);
+      assert.match(r.datos.campos.ubicacion, /todavía no está cubierta/);
+      assert.equal(await contar(), antes);
+    });
   });
 });

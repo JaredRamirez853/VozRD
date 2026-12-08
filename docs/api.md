@@ -76,7 +76,9 @@ Crear reporte (HU-04). Se envía como multipart/form-data por las fotos. Si hay 
 
 La institución se asigna sola según la categoría y la zona. Si no hay una activa, `estado` es `"Sin asignar"`, `institucion` es `null` y queda un aviso para el administrador en la tabla `notificaciones`.
 
-Los errores de ubicación llegan en `campos.ubicacion`.
+Los errores de ubicación llegan en `campos.ubicacion`. Si el punto está fuera del municipio no se crea el reporte:
+
+    422 { "error": "Esa zona todavía no está cubierta por VozRD", "campos": { "ubicacion": "..." } }
 
 Consulta por código (HU-05):
 
