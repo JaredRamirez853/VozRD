@@ -72,7 +72,9 @@ Crear reporte (HU-04). Se envía como multipart/form-data por las fotos. Si hay 
     fotos (de 1 a 3 archivos JPG, PNG o WebP de hasta 5 MB; se repite el campo "fotos" por cada uno)
     correo (opcional, para avisar a quien reporta sin cuenta)
     dispositivoId (opcional, un texto que el navegador genera y guarda; lo usa el límite anónimo)
-    201 { "id": 10, "codigo": "VRD-A1B2C3", "estado": "Pendiente", "creadoEn": "2026-12-09T13:00:00.000Z" }
+    201 { "id": 10, "codigo": "VRD-A1B2C3", "estado": "Pendiente", "creadoEn": "2026-12-09T13:00:00.000Z", "institucion": "Ayuntamiento" }
+
+La institución se asigna sola según la categoría y la zona. Si no hay una activa, `estado` es `"Sin asignar"`, `institucion` es `null` y queda un aviso para el administrador en la tabla `notificaciones`.
 
 Los errores de ubicación llegan en `campos.ubicacion`.
 
@@ -84,6 +86,12 @@ Consulta por código (HU-05):
     404 { "error": "No se encontró ningún reporte con ese código" }
 
 El historial va del más antiguo al más reciente. No incluye datos personales y el código se acepta en minúsculas.
+
+Reasignar (HU-06). El reporte vuelve a Pendiente en la institución nueva:
+
+    PATCH /api/reportes/10/asignacion
+    { "institucionId": 2 }
+    200 { "id": 10, "estado": "Pendiente", "institucion": "Edesur" }
 
 Cambio de estado (HU-08):
 
