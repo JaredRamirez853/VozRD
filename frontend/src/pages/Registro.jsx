@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Campo from "../components/Campo.jsx";
 import Boton from "../components/Boton.jsx";
+import Layout from "../components/Layout.jsx";
 
 const MIN_CONTRASENA = 8; // Igual que el backend (docs/api.md)
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -67,17 +68,9 @@ export default function Registro() {
   }
 
   return (
-    <div className="pagina">
-      <header className="encabezado">
-        <div className="encabezado-interior">
-          <span className="marca">VozRD</span>
-          <span className="lema">Tu comunidad habla, nosotros conectamos</span>
-        </div>
-      </header>
-
-      <main className="contenido">
+    <Layout>
         <div className="bienvenida">
-          <h1>Tu voz importa</h1>
+          <h1>Tu <span className="acento">voz</span> importa</h1>
           <p>
             Crea tu cuenta para reportar los problemas de tu comunidad
             y seguir cómo se atienden.
@@ -85,7 +78,7 @@ export default function Registro() {
         </div>
 
         <form className="tarjeta" onSubmit={enviar} noValidate>
-          <h2>Crear una cuenta</h2>
+          <h2>Crear una <span className="acento">cuenta</span></h2>
           {errorGeneral && <p className="error-general" role="alert">{errorGeneral}</p>}
 
           <Campo id="nombre" etiqueta="Nombre completo" type="text" placeholder="Ej. Juan Pérez"
@@ -99,7 +92,7 @@ export default function Registro() {
 
           <Boton type="submit" cargando={cargando}>Registrarse</Boton>
           <p className="nota-seguridad">
-            Tu contraseña se guarda cifrada. Usamos tu correo solo para tu cuenta y el seguimiento de tus reportes.
+            Tus datos se usan solo para tu cuenta. Tu contraseña se guarda cifrada.
           </p>
 
           <div className="alternativas">
@@ -107,10 +100,7 @@ export default function Registro() {
             <p>¿Quieres reportar rápido? <a href="#/reportar">Reportar sin registro</a></p>
           </div>
         </form>
-      </main>
-
-      <footer className="pie">Cada reporte cuenta.</footer>
       {exito && <div className="toast" role="status">Cuenta creada exitosamente</div>}
-    </div>
+    </Layout>
   );
 }
