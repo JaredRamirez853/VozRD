@@ -46,8 +46,6 @@ export default function Reportar() {
   const [errorGeneral, setErrorGeneral] = useState("");
   const [cargando, setCargando] = useState(false);
   const [creado, setCreado] = useState(null);
-  const [seguimiento, setSeguimiento] = useState(null); // detalle del reporte creado (GET por código)
-  const [cargandoSeg, setCargandoSeg] = useState(false);
   const inputFotos = useRef(null);
 
   useEffect(() => {
@@ -98,19 +96,6 @@ export default function Reportar() {
     setErrores((prev) => ({ ...prev, ubicacion: undefined }));
   }
 
-  async function verReporte() {
-    setCargandoSeg(true);
-    try {
-      const r = await fetch(`/api/reportes/codigo/${encodeURIComponent(creado.codigo)}`);
-      const cuerpo = await r.json().catch(() => ({}));
-      setSeguimiento(r.ok ? cuerpo : { error: cuerpo.error || "No se pudo consultar el reporte" });
-    } catch {
-      setSeguimiento({ error: "No se pudo conectar con el servidor" });
-    } finally {
-      setCargandoSeg(false);
-    }
-  }
-
   const quitarFoto = (i) => setFotos(fotos.filter((_, n) => n !== i));
 
   async function enviar(e) {
@@ -151,7 +136,7 @@ export default function Reportar() {
 
   function otroReporte() {
     setDatos({ titulo: "", categoriaId: "", direccion: "", descripcion: "" });
-    setCoords(null); setFotos([]); setErrores({}); setCreado(null); setSeguimiento(null);
+    setCoords(null); setFotos([]); setErrores({}); setCreado(null);
   }
 
   const campo = (id) => ({
@@ -178,27 +163,10 @@ export default function Reportar() {
             <p className="reporte-codigo">{creado.codigo}</p>
             <p className="reporte-estado">Estado: <strong className="insignia-pendiente">{creado.estado}</strong></p>
             {creado.institucion && <p className="reporte-estado">Institución: {creado.institucion}</p>}
-            {seguimiento && (seguimiento.error
-              ? <p className="mensaje-error" role="alert">{seguimiento.error}</p>
-              : (
-                <div className="reporte-detalle">
-                  <p><strong>{seguimiento.categoria}</strong> · {seguimiento.institucion ?? "Sin institución asignada"}</p>
-                  <ol>
-                    {seguimiento.historial.map((h, i) => (
-                      <li key={i}>
-                        <strong>{h.estado}</strong> — {new Date(h.fecha).toLocaleString("es-DO")}
-                        {h.comentario && <em>{h.comentario}</em>}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
             <div className="reporte-acciones">
-              {!seguimiento && (
-                <button type="button" className="boton-secundario" onClick={verReporte} disabled={cargandoSeg}>
-                  {cargandoSeg ? "Consultando…" : "Ver reporte"}
-                </button>
-              )}
+              <a className="boton-secundario boton-enlace" href={`#/seguimiento?codigo=${encodeURIComponent(creado.codigo)}`}>
+                Ver reporte
+              </a>
               <Boton type="button" onClick={otroReporte}>Crear otro reporte</Boton>
             </div>
           </section>

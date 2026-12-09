@@ -388,3 +388,19 @@ body {
 }
 .tarjeta { border: 1px solid #e2e8f0; }
 .tarjeta h2, .bienvenida h1, .panel-marca h2 { color: #1e3a5f; }
+
+/* VOZ-35: pantalla del código de seguimiento */
+.seguimiento { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #e2e8f0; }
+.seguimiento p { margin: 0 0 0.4rem; }
+.seguimiento-codigo { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.08em; color: var(--azul); }
+.seguimiento-datos { color: var(--texto-suave); }
+.seguimiento h3 { margin: 1rem 0 0.5rem; font-size: 1rem; color: var(--azul); }
+.insignia { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px; color: #1e293b; }
+.insignia-pendiente { background: #f59e0b; }
+.insignia-proceso { background: #bfdbfe; }
+.insignia-resuelto { background: #a7f3d0; }
+.historial { list-style: none; margin: 0; padding: 0 0 0 1rem; border-left: 2px solid var(--borde); }
+.historial li { display: grid; gap: 0.1rem; margin-bottom: 0.8rem; font-size: 0.9rem; }
+.historial time, .historial em { color: var(--texto-suave); }
+.historial a { color: var(--turquesa); font-weight: 600; }
+.boton-enlace { display: flex; align-items: center; justify-content: center; text-decoration: none; border-style: solid; }
