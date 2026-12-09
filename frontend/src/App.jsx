@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import BandejaReportes from "./BandejaReportes.jsx";
 
 // Pantalla inicial: confirma que el frontend se comunica con el backend.
 function Inicio() {
@@ -91,7 +92,7 @@ function Panel({ruta}) {
         {accesoDenegado && <p>Acceso denegado.</p>}
 
         {!accesoDenegado && rol === "administrador" && <h2>Instituciones</h2>}
-        {!accesoDenegado && rol === "institucion" && <h2>Bandeja de reportes</h2>}
+        {!accesoDenegado && rol === "institucion" && <BandejaReportes />}
 
         {rol === "" && <p>Inicia sesión para acceder al panel.</p>}
         
