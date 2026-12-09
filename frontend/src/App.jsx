@@ -1,7 +1,23 @@
+import { useEffect, useState } from "react";
 import Registro from "./pages/Registro.jsx";
+import Acceso from "./pages/Acceso.jsx";
+import Inicio from "./pages/Inicio.jsx";
+import { leerSesion } from "./sesion.js";
 
-// Por ahora solo existe la pantalla de registro (VOZ-11).
-// Las rutas se agregarán cuando estén las demás pantallas.
+// Rutas simples con hash (#/acceso). Se cambiarán por un router cuando haga falta.
+const RUTAS = { "#/acceso": Acceso, "#/registro": Registro, "#/inicio": Inicio };
+
 export default function App() {
-  return <Registro />;
+  const [ruta, setRuta] = useState(window.location.hash);
+
+  useEffect(() => {
+    const alCambiar = () => setRuta(window.location.hash);
+    window.addEventListener("hashchange", alCambiar);
+    return () => window.removeEventListener("hashchange", alCambiar);
+  }, []);
+
+  // /inicio solo con sesión; cualquier ruta desconocida va al acceso.
+  let Pantalla = RUTAS[ruta] ?? Acceso;
+  if (Pantalla === Inicio && !leerSesion()?.token) Pantalla = Acceso;
+  return <Pantalla />;
 }

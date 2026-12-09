@@ -47,8 +47,7 @@ export default function Registro() {
 
       if (respuesta.status === 201) {
         setExito(true);
-        // Cuando exista la pantalla de acceso (VOZ-17), redirigir aquí.
-        setTimeout(() => setExito(false), 4000);
+        setTimeout(() => { window.location.hash = "#/acceso"; }, 1500);
         return;
       }
       // El backend devuelve { error, campos: { correo: "..." } } en validaciones.
