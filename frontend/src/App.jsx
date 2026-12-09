@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import Registro from "./pages/Registro.jsx";
 import Acceso from "./pages/Acceso.jsx";
 import Inicio from "./pages/Inicio.jsx";
+import Recuperar from "./pages/Recuperar.jsx";
 import { leerSesion } from "./sesion.js";
 
 // Rutas simples con hash (#/acceso). Se cambiarán por un router cuando haga falta.
-const RUTAS = { "#/acceso": Acceso, "#/registro": Registro, "#/inicio": Inicio };
+const RUTAS = { "#/acceso": Acceso, "#/registro": Registro, "#/inicio": Inicio, "#/recuperar": Recuperar };
 
 export default function App() {
   const [ruta, setRuta] = useState(window.location.hash);

@@ -248,3 +248,50 @@ body {
 .tarjeta h2 { font-size: 1.45rem; }
 .panel-marca h2 { font-size: 1.6rem; line-height: 1.25; }
 .bienvenida h1 { font-size: 2rem; }
+
+
+/* VOZ-14: acceso y recuperación */
+.campo-clave { position: relative; }
+.campo-clave input { padding-right: 4.5rem; }
+.ver-clave {
+  position: absolute;
+  top: 50%;
+  right: 0.4rem;
+  transform: translateY(-50%);
+  min-height: 32px;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--turquesa);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ver-clave:hover { text-decoration: underline; }
+.ver-clave:focus-visible { outline: 3px solid rgba(15, 118, 110, 0.35); }
+.fila-opciones {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+.fila-opciones a { color: var(--turquesa); font-weight: 600; text-decoration: none; }
+.fila-opciones a:hover { text-decoration: underline; }
+.recordarme { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+.recordarme input { accent-color: var(--turquesa); width: 1rem; height: 1rem; }
+.texto-ayuda { margin: -0.75rem 0 1.25rem; color: var(--texto-suave); font-size: 0.95rem; }
+.exito-general {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid var(--exito);
+  font-size: 0.9rem;
+}
+.tarjeta { border: 1px solid #e2e8f0; }
+.tarjeta h2, .bienvenida h1, .panel-marca h2 { color: #1e3a5f; }

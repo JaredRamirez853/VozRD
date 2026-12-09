@@ -8,6 +8,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Acceso() {
   const [datos, setDatos] = useState({ correo: "", contrasena: "" });
+  const [recordar, setRecordar] = useState(true);
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState("");
   const [cargando, setCargando] = useState(false);
@@ -33,7 +34,7 @@ export default function Acceso() {
       const cuerpo = await respuesta.json().catch(() => ({}));
 
       if (respuesta.ok) {
-        guardarSesion({ token: cuerpo.token, rol: cuerpo.rol });
+        guardarSesion({ token: cuerpo.token, rol: cuerpo.rol }, recordar);
         window.location.hash = "#/inicio";
         return;
       }
@@ -62,10 +63,18 @@ export default function Acceso() {
         <Campo id="contrasena" etiqueta="Contraseña" type="password" placeholder="Tu contraseña"
           autoComplete="current-password" value={datos.contrasena} onChange={cambiar} error={errores.contrasena} />
 
+        <div className="fila-opciones">
+          <label className="recordarme">
+            <input type="checkbox" checked={recordar} onChange={(e) => setRecordar(e.target.checked)} />
+            Recordarme
+          </label>
+          <a href="#/recuperar">¿Olvidaste tu contraseña?</a>
+        </div>
+
         <Boton type="submit" cargando={cargando}>Iniciar sesión</Boton>
 
         <div className="alternativas">
-          <p>¿No tienes cuenta? <a href="#/registro">Crear una cuenta</a></p>
+          <p>¿No tienes cuenta? <a href="#/registro">Regístrate aquí</a></p>
           <p>¿Quieres reportar rápido? <a href="#/reportar">Reportar sin registro</a></p>
         </div>
       </form>
