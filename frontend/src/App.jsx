@@ -1,3 +1,4 @@
+import Instituciones from "./Instituciones.jsx";
 import { useEffect, useState } from "react";
 
 // Pantalla inicial: confirma que el frontend se comunica con el backend.
@@ -90,7 +91,7 @@ function Panel({ruta}) {
 
         {accesoDenegado && <p>Acceso denegado.</p>}
 
-        {!accesoDenegado && rol === "administrador" && <h2>Instituciones</h2>}
+        {!accesoDenegado && rol === "administrador" && <Instituciones />}
         {!accesoDenegado && rol === "institucion" && <h2>Bandeja de reportes</h2>}
 
         {rol === "" && <p>Inicia sesión para acceder al panel.</p>}
