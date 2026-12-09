@@ -11,7 +11,25 @@ Estructura: `src/app.js` registra las rutas, `src/routes/` tiene un archivo por 
 
 ## Crear las tablas
 
-Primero `db/schema.sql` y después `db/ajustes-reportes.sql`, que agrega lo que necesita la API de reportes sin borrar datos.
+Primero `db/schema.sql` y después `db/ajustes-reportes.sql`, que agrega lo que necesita la API de reportes sin borrar datos. Para tener datos con qué trabajar, al final `db/datos-prueba.sql` (VOZ-38).
+
+## Base local con datos de prueba
+
+Así `/api/health` dice `ok` y las pantallas tienen categorías, la zona del Distrito Nacional, las 3 instituciones, los usuarios y los 5 reportes de `docs/datos-prueba`. Se hace una sola vez; el contenedor sirve también para las pruebas.
+
+    docker run -d --name vozrd-db -e POSTGRES_USER=vozrd -e POSTGRES_PASSWORD=vozrd -e POSTGRES_DB=vozrd -p 127.0.0.1:5433:5432 postgres:16-alpine
+
+    # PowerShell, desde la carpeta backend
+    Get-Content db/schema.sql, db/ajustes-reportes.sql, db/datos-prueba.sql | docker exec -i vozrd-db psql -q -U vozrd -d vozrd
+
+    # Mac, Linux o Git Bash, desde la carpeta backend
+    cat db/schema.sql db/ajustes-reportes.sql db/datos-prueba.sql | docker exec -i vozrd-db psql -q -U vozrd -d vozrd
+
+En `backend/.env` pon `DATABASE_URL=postgresql://vozrd:vozrd@localhost:5433/vozrd` y reinicia `npm run dev`.
+
+Todos los usuarios de prueba entran con la contraseña `Demo1234!`: `admin@vozrd.test` (administrador), `encargado.ayuntamiento@vozrd.test`, `encargado.edesur@vozrd.test`, `encargado.policia@vozrd.test` (institución) y `ana.perez@vozrd.test` (ciudadana).
+
+Para volver a los datos de prueba originales basta con correr otra vez solo `db/datos-prueba.sql`: borra los datos y los carga de nuevo. Las fotos de los reportes de ejemplo apuntan a archivos que no existen, así que se ven vacías.
 
 ## Pruebas con base de datos
 
