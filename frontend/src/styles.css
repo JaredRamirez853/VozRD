@@ -249,6 +249,99 @@ body {
 .panel-marca h2 { font-size: 1.6rem; line-height: 1.25; }
 .bienvenida h1 { font-size: 2rem; }
 
+/* ===== Formulario de reporte (VOZ-27) ===== */
+.reporte-pagina { min-height: 100vh; background: var(--fondo); }
+.reporte-ancho { max-width: 1000px; margin: 0 auto; padding-left: 1.5rem; padding-right: 1.5rem; }
+.reporte-main { padding-top: 1.5rem; padding-bottom: 2rem; }
+.reporte-titulo { margin: 0 auto 0 1rem; font-size: 1.1rem; font-weight: 700; color: var(--azul); }
+.reporte-usuario { font-size: 0.85rem; font-weight: 600; color: var(--texto-suave); }
+.reporte-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+.reporte-form .tarjeta { max-width: none; border: 1px solid #e2e8f0; box-shadow: none; }
+.reporte-form .tarjeta h2 { font-size: 1.3rem; }
+.campo select, .campo textarea {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--blanco);
+  color: var(--texto);
+  font: inherit;
+}
+.campo textarea { resize: vertical; }
+.campo select:focus-visible, .campo textarea:focus-visible { outline: 3px solid rgba(15, 118, 110, 0.35); border-color: var(--turquesa); }
+.campo select[aria-invalid="true"], .campo textarea[aria-invalid="true"] { border-color: var(--error); }
+.campo small { font-weight: 400; color: var(--texto-suave); }
+.boton-secundario {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem;
+  border: 1px dashed var(--turquesa);
+  border-radius: 8px;
+  background: #f0fdfa;
+  color: var(--turquesa);
+  font-weight: 600;
+  cursor: pointer;
+}
+.boton-secundario:hover:not(:disabled) { background: #ccfbf1; }
+.boton-secundario:disabled { opacity: 0.6; cursor: not-allowed; }
+.reporte-form .boton { min-height: 44px; }
+.reporte-gps { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--texto-suave); }
+.reporte-gps--ok { color: #047857; font-weight: 600; }
+.reporte-fotos { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
+.reporte-fotos li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.4rem 0.7rem; border: 1px solid var(--borde); border-radius: 8px; font-size: 0.9rem; }
+.reporte-fotos li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reporte-fotos button { border: 0; background: none; font-size: 1.2rem; line-height: 1; color: var(--texto-suave); cursor: pointer; min-width: 32px; min-height: 32px; }
+.reporte-exito { margin: 2rem auto 0; max-width: 440px; text-align: center; border-top: 4px solid var(--exito); }
+.reporte-codigo { margin: 0.5rem 0; font-size: 2rem; font-weight: 800; letter-spacing: 0.08em; color: var(--azul); }
+.reporte-estado { color: var(--texto-suave); }
+.solo-pc { display: inline; }
+@media (max-width: 800px) {
+  .reporte-ancho { padding-left: 1rem; padding-right: 1rem; }
+  .reporte-titulo { font-size: 1rem; margin-left: 0.5rem; }
+  .solo-pc { display: none; }
+  .reporte-usuario { margin-left: auto; }
+  /* Móvil: una sola tarjeta con el orden del prototipo
+     (título, categoría, dirección + GPS, descripción, evidencia, enviar) */
+  .reporte-columnas {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 1.25rem;
+    background: var(--blanco);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+  }
+  .reporte-form .reporte-columnas .tarjeta { display: contents; }
+  .reporte-form .tarjeta h2 { display: none; }
+  .o-titulo { order: 1; } .o-categoria { order: 2; } .o-direccion { order: 3; }
+  .o-ubicacion { order: 4; } .o-descripcion { order: 5; } .o-fotos { order: 6; }
+  .o-enviar { order: 7; }
+}
+
+/* Mapa y pin de ubicación */
+.mapa-ubicacion {
+  height: 220px;
+  margin-bottom: 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  z-index: 0;
+}
+/* Estado pendiente al crear: ámbar de la guía, con texto oscuro para que se lea */
+.insignia-pendiente {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #1e293b;
+}
+.reporte-acciones { display: grid; gap: 0.6rem; margin-top: 1rem; }
+.reporte-acciones .boton { margin-top: 0; }
+.reporte-acciones .boton-secundario { border-style: solid; }
+.reporte-detalle { margin-top: 1rem; text-align: left; font-size: 0.9rem; }
+.reporte-detalle ol { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+.reporte-detalle li { margin-bottom: 0.4rem; }
+.reporte-detalle em { display: block; color: var(--texto-suave); }
 
 /* VOZ-14: acceso y recuperación */
 .campo-clave { position: relative; }
