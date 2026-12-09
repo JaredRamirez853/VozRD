@@ -30,7 +30,7 @@ Necesitas Node.js 20 o superior. Cada módulo se instala por separado.
 
 Para comprobar que todo está conectado, abre http://localhost:5173. La página debe decir que el servidor responde. También puedes abrir http://localhost:4000/api/health.
 
-La base de datos PostgreSQL todavía no es obligatoria para arrancar. Cuando Roinis publique el modelo y la base compartida, se pone la cadena de conexión en `DATABASE_URL` dentro de `backend/.env`.
+El servidor arranca sin base de datos, pero las rutas que la usan responden 503. Para trabajar con datos, levanta la base local con los datos de prueba siguiendo [backend/README.md](backend/README.md#base-local-con-datos-de-prueba) y pon la cadena de conexión en `DATABASE_URL` dentro de `backend/.env`.
 
 ## Cómo trabajamos
 
