@@ -1,0 +1,166 @@
+/* Guía visual del prototipo VOZ-8 */
+:root {
+  --fondo: #f8fafc;
+  --blanco: #ffffff;
+  --azul: #1e3a5f;
+  --turquesa: #0f766e;
+  --texto: #1e293b;
+  --texto-suave: #64748b;
+  --borde: #cbd5e1;
+  --error: #ef4444;
+  --exito: #10b981;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+.pagina { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* Encabezado limpio */
+.encabezado {
+  background: var(--blanco);
+  border-bottom: 1px solid var(--borde);
+}
+.encabezado-interior {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.marca { font-size: 1.25rem; font-weight: 700; color: var(--azul); }
+.lema { font-size: 0.9rem; color: var(--texto-suave); }
+
+/* Contenido centrado */
+.contenido {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 1rem;
+}
+
+.bienvenida {
+  max-width: 440px;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+.bienvenida h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--azul);
+}
+.bienvenida p { margin: 0; color: var(--texto-suave); }
+
+.tarjeta {
+  background: var(--blanco);
+  width: 100%;
+  max-width: 440px;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+.tarjeta h2 {
+  margin: 0 0 1.5rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--azul);
+}
+
+.campo { margin-bottom: 1.1rem; }
+.campo label { display: block; margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600; }
+.campo input {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--blanco);
+  color: var(--texto);
+  font-size: 1rem;
+}
+.campo input::placeholder { color: #94a3b8; }
+.campo input:focus-visible { outline: 3px solid rgba(15, 118, 110, 0.35); border-color: var(--turquesa); }
+.campo input[aria-invalid="true"] { border-color: var(--error); }
+.campo .mensaje-error { margin: 0.3rem 0 0; color: var(--error); font-size: 0.85rem; }
+
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--turquesa);
+  color: var(--blanco);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.boton:hover:not(:disabled) { background: #0b5f58; }
+.boton:focus-visible { outline: 3px solid rgba(30, 58, 95, 0.4); outline-offset: 2px; }
+.boton:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: var(--blanco);
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+
+.alternativas { margin-top: 1.5rem; text-align: center; font-size: 0.9rem; color: var(--texto-suave); }
+.alternativas p { margin: 0.5rem 0 0; }
+.alternativas a { color: var(--turquesa); font-weight: 600; text-decoration: none; }
+.alternativas a:hover { text-decoration: underline; }
+
+.error-general {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.9rem;
+}
+
+.toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  background: var(--exito);
+  color: var(--blanco);
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+}
+
+.pie { text-align: center; padding: 1.5rem 1rem; font-size: 0.85rem; color: var(--texto-suave); }
+
+@media (max-width: 480px) {
+  .contenido { padding: 1.5rem 1rem; }
+  .tarjeta { padding: 1.5rem; }
+}
+
+.nota-seguridad {
+  margin: 0.9rem 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--texto-suave);
+}
