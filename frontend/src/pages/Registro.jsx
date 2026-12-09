@@ -3,7 +3,8 @@ import Campo from "../components/Campo.jsx";
 import Boton from "../components/Boton.jsx";
 import Layout from "../components/Layout.jsx";
 
-const MIN_CONTRASENA = 8; // Igual que el backend (docs/api.md)
+// 8 igual que el backend (docs/api.md). El prototipo VOZ-8 decía 6, pero el servidor rechazaría 6 y 7.
+const MIN_CONTRASENA = 8;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function validar({ nombre, correo, contrasena, confirmar }) {
