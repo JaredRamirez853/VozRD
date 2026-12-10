@@ -69,7 +69,7 @@ Cada correo se registra primero en la tabla `notificaciones` y luego se intenta 
 
 #### Alertas
 
-Una vez al día, y al pedirlo el administrador, `revisarAlertas()` abre alertas por reportes Pendientes con más de 7 días sin cambios y por instituciones sin ingresar en 15 días, y cierra las que ya no aplican. Un índice único parcial en la tabla `alertas` garantiza que no existan dos alertas abiertas por el mismo motivo y objeto, así que la revisión puede repetirse sin duplicar nada.
+Una vez al día, y al pedirlo el administrador, `revisarAlertas()` abre alertas por reportes Pendientes con más de 7 días sin cambios y por instituciones sin ingresar en 15 días, y cierra las que ya no aplican. Cada alerta nueva de reporte estancado genera además un correo de recordatorio para el encargado de la institución a la que se asignó el reporte, agrupado en un solo mensaje por institución. Un índice único parcial en la tabla `alertas` garantiza que no existan dos alertas abiertas por el mismo motivo y objeto, así que la revisión puede repetirse sin duplicar nada.
 
 ### El frontend
 

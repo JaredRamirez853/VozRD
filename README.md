@@ -15,10 +15,15 @@ El sistema asigna cada reporte a la institución que cubre su categoría y su zo
 ## Estructura
 
     backend/         API en Node.js con Express y PostgreSQL
+    demo/            Arranque de la demostración con PostgreSQL incluido
     frontend/        Aplicación en React con Vite (PWA)
     pruebas-e2e/     Recorridos en navegador con Playwright
     docs/            API, modelo de datos, manual, documentación técnica y pruebas
     .github/         Plantilla de pull request
+
+## Demostración con un solo clic
+
+Para ver la aplicación funcionando sin instalar PostgreSQL ni configurar nada, hace falta únicamente Node.js (la versión 22 es la probada; la 20 debería servir). En Windows se hace doble clic en `iniciar-demo.bat`; en Mac o Linux se ejecuta `./iniciar-demo.sh`. El arranque instala las dependencias la primera vez, levanta una base de datos propia (PostgreSQL incluido, guardada en `demo/.datos`), carga 41 reportes de ejemplo, enciende el servidor y abre `http://localhost:4000`. Con `--reiniciar` se borran y recargan los datos, y con `--reconstruir` se vuelve a compilar la aplicación web. El paso a paso para presentarla está en [`docs/guion-demostracion.md`](docs/guion-demostracion.md).
 
 ## Cómo correrlo en tu computadora
 

@@ -40,8 +40,8 @@ Quien cambie un endpoint actualiza este archivo en el mismo pull request.
 | POST | /api/instituciones | Registra una institución | Administrador | HU-03 |
 | PATCH | /api/instituciones/:id | Edita o desactiva una institución | Administrador | HU-03 |
 | POST | /api/instituciones/invitacion | El encargado crea su contraseña | Público | HU-03 |
-| GET | /api/estadisticas | Cifras del panel | Institución, administrador | HU-15 |
-| GET | /api/estadisticas/exportar | Descarga en CSV | Institución, administrador | HU-15 |
+| GET | /api/estadisticas | Cifras del panel | Institución, administrador | HU-13 |
+| GET | /api/estadisticas/exportar | Descarga en CSV | Institución, administrador | HU-13 |
 | GET | /api/alertas | Alertas del sistema | Administrador | HU-15 |
 | PATCH | /api/alertas/:id/cerrar | Marca una alerta como revisada | Administrador | HU-15 |
 | POST | /api/alertas/revisar | Ejecuta la revisión de alertas ahora | Administrador | HU-15 |
@@ -208,7 +208,7 @@ La institución solo ve sus cifras; `institucionId` lo usa el administrador. No 
     PATCH /api/alertas/:id/cerrar
     POST  /api/alertas/revisar      200 { "nuevas": 1, "cerradas": 0 }
 
-Tipos de alerta: `reporte_estancado` (un reporte Pendiente con más de 7 días sin cambios), `institucion_inactiva` (15 días sin iniciar sesión) y `reincidencia` (3 reportes falsos de una cuenta). El servidor ejecuta la revisión una vez al día y el administrador puede lanzarla a mano.
+Tipos de alerta: `reporte_estancado` (un reporte Pendiente con más de 7 días sin cambios), `institucion_inactiva` (15 días sin iniciar sesión) y `reincidencia` (3 reportes falsos de una cuenta). El servidor ejecuta la revisión una vez al día y el administrador puede lanzarla a mano. Al abrir alertas de reporte estancado, también envía un recordatorio por correo a los encargados de la institución.
 
 ## Roles
 
