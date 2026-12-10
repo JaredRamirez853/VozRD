@@ -1,115 +1,132 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { useAvisos } from "./avisos.jsx";
+import Cargando from "./componentes/Cargando.jsx";
+import Encabezado from "./componentes/Encabezado.jsx";
+import Pie from "./componentes/Pie.jsx";
+import RutaProtegida from "./componentes/RutaProtegida.jsx";
+import { useConexion } from "./hooks/conexion.js";
+import { cargarLeaflet } from "./mapa/leaflet.js";
+import { mensajeDeSincronizacion, pendientes, sincronizar } from "./offline/cola.js";
+import CrearContrasena from "./paginas/CrearContrasena.jsx";
+import EditarReporte from "./paginas/EditarReporte.jsx";
+import EnEspera from "./paginas/EnEspera.jsx";
+import Consultar from "./paginas/Consultar.jsx";
+import Ingresar from "./paginas/Ingresar.jsx";
+import Inicio from "./paginas/Inicio.jsx";
+import Mapa from "./paginas/Mapa.jsx";
+import MiReporte from "./paginas/MiReporte.jsx";
+import MisReportes from "./paginas/MisReportes.jsx";
+import NoEncontrada from "./paginas/NoEncontrada.jsx";
+import Perfil from "./paginas/Perfil.jsx";
+import Privacidad from "./paginas/Privacidad.jsx";
+import Recuperar from "./paginas/Recuperar.jsx";
+import Registro from "./paginas/Registro.jsx";
+import ReporteEnviado from "./paginas/ReporteEnviado.jsx";
+import Reportar from "./paginas/Reportar.jsx";
 
-// Pantalla inicial: confirma que el frontend se comunica con el backend.
-function Inicio() {
-  const [estado, setEstado] = useState("Comprobando el servidor...");
+// El panel pesa más y lo usa poca gente, así que se descarga solo al entrar.
+const Bandeja = lazy(() => import("./paginas/panel/Bandeja.jsx"));
+const DetalleReporte = lazy(() => import("./paginas/panel/DetalleReporte.jsx"));
+const Instituciones = lazy(() => import("./paginas/panel/Instituciones.jsx"));
+const FormularioInstitucion = lazy(() => import("./paginas/panel/FormularioInstitucion.jsx"));
+const Estadisticas = lazy(() => import("./paginas/panel/Estadisticas.jsx"));
+const Alertas = lazy(() => import("./paginas/panel/Alertas.jsx"));
+
+const DE_PANEL = ["institucion", "administrador"];
+const SOLO_ADMIN = ["administrador"];
+
+// Envía lo que quedó en espera al abrir la app y cada vez que vuelve la conexión.
+function useSincronizacionAutomatica() {
+  const enLinea = useConexion();
+  const avisar = useAvisos();
 
   useEffect(() => {
-    fetch("/api/health")
-      .then((r) => r.json())
-      .then((d) => setEstado(`El servidor responde (${d.estado}). Base de datos: ${d.baseDeDatos}`))
-      .catch(() => setEstado("No se pudo conectar con el servidor. Revisa que el backend esté corriendo."));
-  }, []);
-
-  return (
-    <main style={{ fontFamily: "sans-serif", maxWidth: 640, margin: "3rem auto", padding: "0 1rem" }}>
-      <h1>VozRD</h1>
-      <p>Reporta los problemas de tu comunidad.</p>
-      <p>{estado}</p>
-      <a href="/panel">Abrir panel institucional</a>
-    </main>
-  );
+    if (!enLinea) return;
+    pendientes()
+      .then((lista) => (lista.some((r) => r.estado !== "rechazado") ? sincronizar() : null))
+      .then((resultado) => {
+        const mensaje = resultado && mensajeDeSincronizacion(resultado);
+        if (mensaje) avisar(mensaje);
+      })
+      .catch(() => {});
+  }, [enLinea, avisar]);
 }
 
-function Panel({ruta}) {
-  const [rol, setRol] = useState(() =>
-    import.meta.env.DEV ? sessionStorage.getItem("vozrd:rol-prueba") ?? "" : ""
-  );
+// Descarga Leaflet cuando el navegador está libre para que el primer mapa abra rápido.
+function useCalentarMapa() {
+  const enLinea = useConexion();
+  useEffect(() => {
+    if (!enLinea) return undefined;
+    const pedir = window.requestIdleCallback ?? ((f) => setTimeout(f, 2500));
+    const cancelar = window.cancelIdleCallback ?? clearTimeout;
+    const id = pedir(() => cargarLeaflet().catch(() => {}));
+    return () => cancelar(id);
+  }, [enLinea]);
+}
 
-  function cambiarRol(evento) {
-    const nuevoRol = evento.target.value;
+function Estructura() {
+  const { pathname } = useLocation();
+  useSincronizacionAutomatica();
+  useCalentarMapa();
 
-    if (nuevoRol) {
-      sessionStorage.setItem("vozrd:rol-prueba", nuevoRol);
-    } else {
-      sessionStorage.removeItem("vozrd:rol-prueba");
-    }
-
-    setRol(nuevoRol);
-  }
-
-  const rolRequerido = {
-    "/panel/instituciones": "administrador",
-    "/panel/bandeja": "institucion",
-  }[ruta];
-
-  const accesoDenegado = Boolean(rol && rolRequerido && rol !== rolRequerido);
-
-  if (ruta !== "/panel" && !rolRequerido) {
-    return (
-      <main>
-        <h1>Página del panel no encontrada</h1>
-        <a href="/panel">Volver al panel</a>
-      </main>
-    );
-  }
+  // Al cambiar de pantalla el foco vuelve al contenido, para quien navega con teclado o lector.
+  // En la carga inicial no se mueve, o el primer Tab ya no llegaría al enlace de saltar.
+  const rutaAnterior = useRef(pathname);
+  useEffect(() => {
+    if (rutaAnterior.current === pathname) return;
+    rutaAnterior.current = pathname;
+    document.getElementById("contenido")?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
     <>
-      <header>
-        <a href="/">VozRD</a>
-        <span> · Panel institucional</span>
-      </header>
-
-      {(rol === "administrador" || rol === "institucion") && (
-        <nav aria-label="Panel">
-          {rol === "administrador" && (
-            <a href="/panel/instituciones">Instituciones</a>
-          )}
-          {rol === "institucion" && (
-            <a href="/panel/bandeja">Bandeja de reportes</a>
-          )}
-        </nav>
-      )}
-
-      <main>
-        <h1>Panel institucional</h1>
-        <p>Selecciona una sesión de prueba para acceder a tu vista.</p>
-        {import.meta.env.DEV && (
-          <label>
-            Rol de prueba
-            <select value={rol} onChange={cambiarRol}>
-              <option value="">Sin sesión</option>
-              <option value="administrador">Administrador</option>
-              <option value="institucion">Institución</option>
-              <option value="ciudadano">Ciudadano</option>
-            </select>
-          </label>
-        )}
-        
-
-        {accesoDenegado && <p>Acceso denegado.</p>}
-
-        {!accesoDenegado && rol === "administrador" && <h2>Instituciones</h2>}
-        {!accesoDenegado && rol === "institucion" && <h2>Bandeja de reportes</h2>}
-
-        {rol === "" && <p>Inicia sesión para acceder al panel.</p>}
-        
-        {rol === "ciudadano" && !accesoDenegado && (
-          <p>Tu cuenta no tiene acceso a este panel.</p>
-        )}
+      <a className="saltar" href="#contenido">Saltar al contenido</a>
+      <Encabezado />
+      <main id="contenido" tabIndex={-1}>
+        <Suspense fallback={<div className="pagina"><Cargando /></div>}>
+          <Outlet />
+        </Suspense>
       </main>
+      <Pie />
     </>
   );
 }
 
-
 export default function App() {
-  const ruta = window.location.pathname;
+  return (
+    <Routes>
+      <Route element={<Estructura />}>
+        <Route index element={<Inicio />} />
+        <Route path="reportar" element={<Reportar />} />
+        <Route path="reporte-enviado/:codigo" element={<ReporteEnviado />} />
+        <Route path="consultar/:codigo?" element={<Consultar />} />
+        <Route path="mapa" element={<Mapa />} />
+        <Route path="ingresar" element={<Ingresar />} />
+        <Route path="registro" element={<Registro />} />
+        <Route path="recuperar" element={<Recuperar />} />
+        <Route path="restablecer" element={<CrearContrasena />} />
+        <Route path="crear-contrasena" element={<CrearContrasena invitacion />} />
+        <Route path="en-espera" element={<EnEspera />} />
+        <Route path="privacidad" element={<Privacidad />} />
 
-  if (ruta === "/panel" || ruta.startsWith("/panel/")) {
-    return <Panel ruta={ruta} />;
-  }
+        <Route path="perfil" element={<RutaProtegida><Perfil /></RutaProtegida>} />
+        <Route path="mis-reportes" element={<RutaProtegida roles={["ciudadano"]}><MisReportes /></RutaProtegida>} />
+        <Route path="mis-reportes/:id" element={<RutaProtegida roles={["ciudadano"]}><MiReporte /></RutaProtegida>} />
+        <Route path="mis-reportes/:id/editar" element={<RutaProtegida roles={["ciudadano"]}><EditarReporte /></RutaProtegida>} />
 
-  return <Inicio />;
+        <Route path="panel" element={<Navigate to="/panel/bandeja" replace />} />
+        <Route path="panel/bandeja" element={<RutaProtegida roles={DE_PANEL}><Bandeja /></RutaProtegida>} />
+        <Route path="panel/reportes/:id" element={<RutaProtegida roles={DE_PANEL}><DetalleReporte /></RutaProtegida>} />
+        <Route path="panel/estadisticas" element={<RutaProtegida roles={DE_PANEL}><Estadisticas /></RutaProtegida>} />
+        <Route path="panel/instituciones" element={<RutaProtegida roles={SOLO_ADMIN}><Instituciones /></RutaProtegida>} />
+        <Route path="panel/instituciones/nueva" element={<RutaProtegida roles={SOLO_ADMIN}><FormularioInstitucion /></RutaProtegida>} />
+        <Route path="panel/instituciones/:id" element={<RutaProtegida roles={SOLO_ADMIN}><FormularioInstitucion /></RutaProtegida>} />
+        <Route path="panel/alertas" element={<RutaProtegida roles={SOLO_ADMIN}><Alertas /></RutaProtegida>} />
+
+        <Route path="*" element={<NoEncontrada />} />
+      </Route>
+    </Routes>
+  );
 }
