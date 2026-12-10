@@ -1,4 +1,5 @@
 import { dentroDePoligono } from "../util/geo.js";
+import { avisarAdministradores as avisarAdmins } from "./notificaciones.js";
 
 // Zona en la que cae el punto, o null si está fuera de todas.
 export async function buscarZona(cliente, latitud, longitud) {
@@ -16,12 +17,7 @@ export async function buscarInstitucionPara(cliente, categoriaId, zonaId) {
   return rows[0] ?? null;
 }
 
-// Deja un aviso pendiente en `notificaciones` para cada administrador. Lo envía VOZ-57.
-export async function avisarAdministradores(cliente, reporteId, asunto) {
-  await cliente.query(
-    `INSERT INTO notificaciones (reporte_id, correo, asunto)
-     SELECT $1, u.correo, $2 FROM usuarios u JOIN roles r ON r.id = u.rol_id
-     WHERE r.nombre = 'administrador' AND u.activo`,
-    [reporteId, asunto]
-  );
+// Avisa a cada administrador activo por correo y deja el registro en `notificaciones`.
+export async function avisarAdministradores(_cliente, reporteId, asunto) {
+  await avisarAdmins(reporteId, asunto, `${asunto}. Entra al panel para asignarlo a una institución.`);
 }

@@ -71,7 +71,7 @@ describe("reportes", { skip: omitir }, () => {
       const r = await api.pedir("GET", `/reportes/codigo/${codigo.toLowerCase()}`);
       assert.equal(r.status, 200);
       assert.deepEqual(Object.keys(r.datos).sort(), ["categoria", "codigo", "creadoEn", "estado", "historial", "institucion"]);
-      assert.deepEqual(Object.keys(r.datos.historial[0]).sort(), ["comentario", "estado", "evidenciaUrl", "fecha"]);
+      assert.deepEqual(Object.keys(r.datos.historial[0]).sort(), ["autor", "comentario", "estado", "evidenciaUrl", "fecha"]);
     });
 
     test("informa si el código no existe", async () => {
@@ -92,7 +92,7 @@ describe("reportes", { skip: omitir }, () => {
       assert.equal(datos.estado, "Sin asignar");
       assert.equal(datos.institucion, null);
       const avisos = await api.sql("SELECT correo, estado FROM notificaciones WHERE reporte_id = $1", [datos.id]);
-      assert.deepEqual(avisos, [{ correo: "admin@vozrd.test", estado: "pendiente" }]);
+      assert.deepEqual(avisos, [{ correo: "admin@vozrd.test", estado: "enviado" }]);
     });
 
     test("solo el administrador reasigna y el cambio queda en el historial", async () => {

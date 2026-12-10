@@ -2,6 +2,7 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { requiereRol } from "../middleware/auth.js";
+import { enviarCorreo } from "../servicios/correo.js";
 import { asincrono, ErrorApi } from "../util/errores.js";
 import { consultar, transaccion } from "../util/bd.js";
 import { esCorreo, esId, exigirSinErrores, idDeRuta, texto } from "../util/validar.js";
@@ -15,6 +16,7 @@ const SIN_CONTRASENA = "!";
 
 const SQL_INSTITUCIONES = `
   SELECT i.id, i.nombre, i.correo, i.telefono, i.activa,
+    EXISTS (SELECT 1 FROM alertas a WHERE a.abierta AND a.tipo = 'institucion_inactiva' AND a.institucion_id = i.id) AS "sinActividad",
     COALESCE((SELECT json_agg(json_build_object(
         'categoriaId', c.id, 'categoria', c.nombre, 'zonaId', z.id, 'zona', z.nombre) ORDER BY z.id, c.id)
       FROM cobertura co
@@ -132,6 +134,15 @@ router.post("/", soloAdmin, asincrono(async (req, res) => {
     const enlaceInvitacion = crearInvitacion(encargado.id);
     return { ...(await buscarInstitucion(cliente, id)), enlaceInvitacion };
   }).catch((err) => { throw traducirError(err); });
+
+  // El correo sale después de guardar: si falla, la institución ya existe y el enlace sigue en la respuesta.
+  await enviarCorreo({
+    para: creada.correo,
+    asunto: "Te invitamos a atender reportes en VozRD",
+    cuerpo:
+      `Hola,\n\n${creada.nombre} ya está registrada en VozRD. Crea tu contraseña con este enlace, que dura 7 días y sirve una sola vez:\n` +
+      `${creada.enlaceInvitacion}\n\nVozRD, reportes ciudadanos de República Dominicana`,
+  });
   res.status(201).json(creada);
 }));
 
