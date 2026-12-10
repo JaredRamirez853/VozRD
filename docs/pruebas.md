@@ -23,8 +23,8 @@ La suite del servidor tiene 107 pruebas, todas aprobadas en la última ejecució
 | `instituciones.test.js` | Alta con invitación de un solo uso, conflicto de cobertura, edición y desactivación | HU-03 |
 | `misReportes.test.js` | Lista, edición y cancelación solo en los estados permitidos | HU-09, HU-10 |
 | `mapa.test.js` | Datos públicos sin información personal, exclusión de descartados | HU-11 |
-| `estadisticas.test.js` | Cifras, rango sin datos, exportación en CSV | HU-15 |
-| `alertas.test.js` | Reporte estancado, institución inactiva, listado, cierre y revisión repetida sin duplicar | HU-15 |
+| `estadisticas.test.js` | Cifras, rango sin datos, exportación en CSV | HU-13 |
+| `alertas.test.js` | Reporte estancado con recordatorio al encargado, institución inactiva, listado, cierre y revisión repetida sin duplicar | HU-15 |
 | `correo.test.js` | Reintentos y registro de envíos fallidos | HU-09 |
 | `geo.test.js`, `health.test.js` | Punto en polígono y estado del servidor | HU-06 |
 | `frontend.test.js` | Servicio del frontend compilado desde la API | VOZ-94 |
