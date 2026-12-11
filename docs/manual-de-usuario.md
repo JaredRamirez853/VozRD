@@ -82,7 +82,7 @@ El administrador ve todos los reportes sin importar la institución, y a los fil
 
 #### Instituciones
 
-La sección Instituciones lista a las instituciones registradas con las categorías y zonas que cubre cada una, y marca con la etiqueta Sin actividad reciente a las que llevan tiempo sin entrar. Para registrar una nueva se escribe el nombre, el correo del encargado, un teléfono opcional y se marcan las categorías y zonas que cubrirá. Al guardar, el sistema crea la cuenta del encargado y muestra el enlace de invitación, que se puede copiar y enviar por otro medio si el correo no llega. Si el enlace llega a vencer, el encargado puede usar Olvidé mi contraseña con su correo para crear la contraseña por esa vía.
+La sección Instituciones lista a las instituciones registradas con las categorías y zonas que cubre cada una, y muestra como Inactiva a la que lleva 15 días o más sin que su encargado inicie sesión, con la etiqueta Sin ingresar en 15 días para distinguirla de una institución desactivada. Para registrar una nueva se escribe el nombre, el correo del encargado, un teléfono opcional y se marcan las categorías y zonas que cubrirá. Al guardar, el sistema crea la cuenta del encargado y muestra el enlace de invitación, que se puede copiar y enviar por otro medio si el correo no llega. Si el enlace llega a vencer, el encargado puede usar Olvidé mi contraseña con su correo para crear la contraseña por esa vía.
 
 Una combinación de categoría y zona solo puede tener una institución principal. Si la nueva choca con una existente, la aplicación abre un cuadro que muestra cada conflicto y ofrece dos caminos: Mantener a la actual, que respeta la cobertura que ya existía, o Poner a esta como principal, que la reemplaza. Nada se guarda hasta elegir. Editar una institución usa el mismo formulario y permite desactivarla.
 
@@ -92,7 +92,7 @@ Desde el detalle de un reporte Pendiente, En proceso o Sin asignar, el administr
 
 #### Alertas
 
-La sección Alertas reúne lo que el sistema detecta por su cuenta. Un reporte Pendiente que lleva más de siete días sin cambios genera una alerta de reporte estancado. Una institución que no ingresa desde hace quince días genera una de institución inactiva. Y tres reportes falsos de una misma cuenta generan una de reincidencia. La revisión se ejecuta una vez al día. Cada alerta se marca como revisada cuando ya se atendió, y las cerradas se pueden consultar cambiando el filtro de Abiertas a Cerradas. El botón Revisar ahora lanza la revisión sin esperar al día siguiente. La cifra junto al nombre de la sección indica cuántas siguen abiertas.
+La sección Alertas reúne lo que el sistema detecta por su cuenta. Un reporte Pendiente que lleva más de siete días sin cambios genera una alerta de reporte estancado, y el encargado de la institución recibe además un correo de recordatorio con sus reportes sin atender. Una institución que no ingresa desde hace quince días genera una de institución inactiva. Y tres reportes falsos de una misma cuenta generan una de reincidencia. La revisión se ejecuta una vez al día. Cada alerta se marca como revisada cuando ya se atendió, y las cerradas se pueden consultar cambiando el filtro de Abiertas a Cerradas. El botón Revisar ahora lanza la revisión sin esperar al día siguiente. La cifra junto al nombre de la sección indica cuántas siguen abiertas.
 
 ### Privacidad
 

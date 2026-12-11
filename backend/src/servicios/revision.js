@@ -1,5 +1,5 @@
 import { consultar } from "../util/bd.js";
-import { avisarAdministradores } from "./notificaciones.js";
+import { avisarAdministradores, avisarEncargados } from "./notificaciones.js";
 
 export const DIAS_REPORTE_ESTANCADO = 7;
 export const DIAS_INSTITUCION_INACTIVA = 15;
@@ -16,7 +16,7 @@ export async function revisarAlertas() {
      FROM reportes r
      WHERE r.estado = 'Pendiente' AND r.actualizado_en < now() - make_interval(days => $1)
      ON CONFLICT DO NOTHING
-     RETURNING mensaje`,
+     RETURNING reporte_id, institucion_id, mensaje`,
     [DIAS_REPORTE_ESTANCADO]
   );
 
@@ -46,6 +46,21 @@ export async function revisarAlertas() {
      RETURNING a.id`,
     [DIAS_REPORTE_ESTANCADO, DIAS_INSTITUCION_INACTIVA]
   );
+
+  // Cada institución recibe un solo recordatorio con todos sus reportes estancados (HU-15, escenario 1).
+  const porInstitucion = new Map();
+  for (const a of estancados) {
+    if (!a.institucion_id) continue;
+    porInstitucion.set(a.institucion_id, [...(porInstitucion.get(a.institucion_id) || []), a]);
+  }
+  for (const [institucionId, lista] of porInstitucion) {
+    await avisarEncargados(
+      institucionId,
+      lista.length === 1 ? lista[0].reporte_id : null,
+      `Tienes ${lista.length} reporte${lista.length === 1 ? "" : "s"} sin atender hace más de ${DIAS_REPORTE_ESTANCADO} días`,
+      lista.map((a) => `- ${a.mensaje}`).join("\n")
+    );
+  }
 
   const nuevas = [...estancados, ...inactivas];
   if (nuevas.length) {

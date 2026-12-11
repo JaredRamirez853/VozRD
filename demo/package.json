@@ -1,0 +1,13 @@
+{
+  "name": "vozrd-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Arranque de la demostración local de VozRD con PostgreSQL incluido",
+  "scripts": {
+    "start": "node iniciar.mjs"
+  },
+  "dependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
+  }
+}

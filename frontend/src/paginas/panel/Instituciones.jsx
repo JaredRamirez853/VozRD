@@ -53,8 +53,8 @@ export default function Instituciones() {
                   <td data-etiqueta="Contacto">{i.correo}{i.telefono && <><br />{i.telefono}</>}</td>
                   <td data-etiqueta="Cobertura">{resumirCobertura(i.cobertura)}</td>
                   <td data-etiqueta="Estado">
-                    {i.activa ? "Activa" : "Inactiva"}
-                    {i.activa && i.sinActividad && <span className="marca-duplicado">Sin actividad reciente</span>}
+                    {i.activa && !i.sinActividad ? "Activa" : "Inactiva"}
+                    {i.activa && i.sinActividad && <span className="marca-duplicado">Sin ingresar en 15 días</span>}
                   </td>
                 </tr>
               ))}

@@ -37,7 +37,14 @@ describe("alertas al administrador (HU-15)", { skip: omitir }, () => {
       assert.match(alerta.mensaje, new RegExp(`${viejo.codigo} lleva 8 días`));
       assert.equal(api.correos.slice(antes).filter((c) => c.para === "admin@vozrd.test").length, 1);
 
+      // El encargado de la institución recibe su propio recordatorio, y los de otra institución no.
+      const recordatorios = api.correos.slice(antes).filter((c) => /sin atender hace más de 7 días/.test(c.asunto));
+      assert.equal(recordatorios.length, 1);
+      assert.equal(recordatorios[0].para, "a@vozrd.test");
+      assert.match(recordatorios[0].cuerpo, new RegExp(viejo.codigo));
+
       assert.deepEqual((await revisar()).datos, { nuevas: 0, cerradas: 0 });
+      assert.equal(api.correos.slice(antes).filter((c) => /sin atender/.test(c.asunto)).length, 1);
       assert.equal((await abiertas("reporte_estancado")).length, 1);
     });
 

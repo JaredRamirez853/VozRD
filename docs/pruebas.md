@@ -23,8 +23,8 @@ La suite del servidor tiene 107 pruebas, todas aprobadas en la última ejecució
 | `instituciones.test.js` | Alta con invitación de un solo uso, conflicto de cobertura, edición y desactivación | HU-03 |
 | `misReportes.test.js` | Lista, edición y cancelación solo en los estados permitidos | HU-09, HU-10 |
 | `mapa.test.js` | Datos públicos sin información personal, exclusión de descartados | HU-11 |
-| `estadisticas.test.js` | Cifras, rango sin datos, exportación en CSV | HU-15 |
-| `alertas.test.js` | Reporte estancado, institución inactiva, listado, cierre y revisión repetida sin duplicar | HU-15 |
+| `estadisticas.test.js` | Cifras, rango sin datos, exportación en CSV | HU-13 |
+| `alertas.test.js` | Reporte estancado con recordatorio al encargado, institución inactiva, listado, cierre y revisión repetida sin duplicar | HU-15 |
 | `correo.test.js` | Reintentos y registro de envíos fallidos | HU-09 |
 | `geo.test.js`, `health.test.js` | Punto en polígono y estado del servidor | HU-06 |
 | `frontend.test.js` | Servicio del frontend compilado desde la API | VOZ-94 |
@@ -63,7 +63,7 @@ Durante los recorridos aparecieron los siguientes problemas reales de la aplicac
 
 ### Lo que no se pudo verificar
 
-El entorno donde se desarrolló no tiene salida a internet, así que los mosaicos del mapa de OpenStreetMap no se descargaron: en las capturas el mapa aparece gris con el contorno de la zona, que es el respaldo previsto. Tampoco se probó el envío de correo contra un servidor SMTP real, solo con el transporte de prueba, ni se midió el rendimiento con muchos reportes simultáneos. Las pruebas se hicieron únicamente en Chrome, de modo que Safari y Firefox quedan sin comprobar. Y el comportamiento del service worker se verificó en una sola sesión de navegador, por lo que las actualizaciones de una versión nueva a una anterior ya instalada merecen una revisión manual antes de un lanzamiento.
+El entorno donde se desarrolló no tiene salida a internet, así que los mosaicos del mapa de OpenStreetMap no se descargaron: en las capturas el mapa aparece gris con el contorno de la zona, que es el respaldo previsto. Tampoco se probó el envío de correo contra un servidor SMTP real, solo con el transporte de prueba, ni se midió el rendimiento con muchos reportes simultáneos. Las pruebas se hicieron únicamente en Chrome, de modo que Safari y Firefox quedan sin comprobar. Y el comportamiento del service worker se verificó en una sola sesión de navegador, por lo que las actualizaciones de una versión nueva a una anterior ya instalada merecen una revisión manual antes de un lanzamiento. El arranque de la demostración (`iniciar-demo.bat` y `demo/iniciar.mjs`) se probó en Linux, con un usuario sin privilegios, desde una copia limpia del repositorio: instalación, primera carga de datos, segundo arranque con los datos intactos, reinicio con `--reiniciar`, reutilización de un PostgreSQL que quedó encendido tras un cierre forzado y apagado con Ctrl+C. Con esa misma instancia se corrieron los 109 recorridos de navegador. No se pudo ejecutar en Windows, así que el paquete de PostgreSQL para ese sistema, el antivirus y el cortafuegos son los puntos por revisar en la primera corrida.
 
 ## Conclusión
 
