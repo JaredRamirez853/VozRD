@@ -45,6 +45,20 @@ if (versionNode < 22) {
   console.log(`[VozRD] Se probó con Node.js 22 y esta computadora tiene la ${process.versions.node}. Debería funcionar, pero si algo falla, instala la versión LTS más reciente.`);
 }
 
+// En Windows, el PostgreSQL incluido falla al crear su base si la ruta tiene tildes o eñes (probado
+// con "Tecnológico" en la ruta). Con un PostgreSQL propio (DEMO_DATABASE_URL) la ruta no importa.
+const rutaConCaracteresEspeciales = (ruta) => /[^\x20-\x7e]/.test(ruta);
+if (process.platform === "win32" && !process.env.DEMO_DATABASE_URL && rutaConCaracteresEspeciales(raiz)) {
+  fallar(
+    `La ruta de la carpeta tiene tildes o caracteres especiales:\n${raiz}\n` +
+      "PostgreSQL no puede crear su base de datos ahí. Copia la carpeta a una ruta sencilla, por ejemplo\n" +
+      "C:\\VozRD (sin tildes y fuera de OneDrive), y vuelve a abrir iniciar-demo.bat desde esa copia."
+  );
+}
+if (process.platform === "win32" && /onedrive/i.test(raiz)) {
+  console.log("[VozRD] Aviso: la carpeta está dentro de OneDrive, que puede bloquear los archivos de la base de datos. Si algo falla, usa una copia en C:\\VozRD.");
+}
+
 // Ejecuta un comando y espera a que termine. En Windows npm es un .cmd, por eso va con shell.
 function correr(comando, argumentos, opciones = {}) {
   return new Promise((resolver, rechazar) => {
