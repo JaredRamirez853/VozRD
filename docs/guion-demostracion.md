@@ -89,6 +89,8 @@ Los ocho figuran en Listo en Jira. El sprint como tal aparece sin iniciar ("Inic
 
 ## Si algo falla
 
+Si la ventana dice que la ruta de la carpeta tiene tildes o caracteres especiales, copia el proyecto a `C:\VozRD` (sin tildes y fuera de OneDrive) y abre `iniciar-demo.bat` desde esa copia. En una primera prueba en Windows, el PostgreSQL incluido falló justamente por una ruta con "Tecnológico" y "Introducción".
+
 Si la ventana dice que el puerto 4000 está en uso, hay otra copia abierta o algún programa lo ocupa. Ciérrala, o arranca con otro puerto escribiendo en la terminal `set DEMO_PUERTO=4001` y luego `node demo/iniciar.mjs`. Si el puerto ocupado es el de la base de datos, se cambia igual con `DEMO_PUERTO_BD`.
 
 Si el antivirus o el firewall de Windows pregunta por `postgres.exe` o por Node, hay que permitirlo, porque son las dos piezas que corren en local. Si Windows muestra un error por falta de bibliotecas de Visual C++, se instala el paquete "Visual C++ Redistributable" de Microsoft y se vuelve a abrir.
